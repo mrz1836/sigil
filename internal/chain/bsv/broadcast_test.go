@@ -155,12 +155,12 @@ func TestARCBroadcaster_Success(t *testing.T) {
 	expectedTxID := "b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
+		assert.NoError(t, json.NewEncoder(w).Encode(map[string]any{
 			"blockHash": "", "blockHeight": 0, "extraInfo": "",
 			"status": 200, "timestamp": "2026-01-01T00:00:00Z",
 			"title": "OK", "txStatus": "SEEN_ON_NETWORK",
 			"txid": expectedTxID, "merklePath": "",
-		})
+		}))
 	}))
 	defer server.Close()
 
@@ -187,7 +187,7 @@ func TestARCBroadcaster_RequestFormat(t *testing.T) {
 		assert.Equal(t, "deadbeef", payload["rawTx"])
 
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(arcTXInfo{TxID: "c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2", TXStatus: "SEEN_ON_NETWORK"})
+		assert.NoError(t, json.NewEncoder(w).Encode(arcTXInfo{TxID: "c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2", TXStatus: "SEEN_ON_NETWORK"}))
 	}))
 	defer server.Close()
 
@@ -205,12 +205,12 @@ func TestARCBroadcaster_ErrorWithDetail(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(463)
-		_ = json.NewEncoder(w).Encode(map[string]any{
+		assert.NoError(t, json.NewEncoder(w).Encode(map[string]any{
 			"type":   "https://bitcoin-sv.github.io/arc/#/errors?id=_463",
 			"title":  "Invalid outputs",
 			"status": 463,
 			"detail": "Transaction output 0 satoshis is invalid",
-		})
+		}))
 	}))
 	defer server.Close()
 
@@ -229,12 +229,12 @@ func TestARCBroadcaster_FeeTooLow(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(arcStatusFeeTooLow)
-		_ = json.NewEncoder(w).Encode(map[string]any{
+		assert.NoError(t, json.NewEncoder(w).Encode(map[string]any{
 			"type":   "https://bitcoin-sv.github.io/arc/#/errors?id=_465",
 			"title":  "Fee too low",
 			"status": arcStatusFeeTooLow,
 			"detail": "The fee in the transaction is too low",
-		})
+		}))
 	}))
 	defer server.Close()
 
@@ -253,12 +253,12 @@ func TestARCBroadcaster_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		_ = json.NewEncoder(w).Encode(map[string]any{
+		assert.NoError(t, json.NewEncoder(w).Encode(map[string]any{
 			"type":   "https://bitcoin-sv.github.io/arc/#/errors",
 			"title":  "Unauthorized",
 			"status": 401,
 			"detail": "Missing or invalid API key",
-		})
+		}))
 	}))
 	defer server.Close()
 
@@ -291,11 +291,11 @@ func TestARCBroadcaster_EmptyTxID(t *testing.T) {
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
+		assert.NoError(t, json.NewEncoder(w).Encode(map[string]any{
 			"txid":     "",
 			"txStatus": "UNKNOWN",
 			"status":   200,
-		})
+		}))
 	}))
 	defer server.Close()
 

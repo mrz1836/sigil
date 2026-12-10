@@ -36,7 +36,7 @@ func TestGetGasOracle(t *testing.T) {
 				},
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -67,7 +67,7 @@ func TestGetGasOracle(t *testing.T) {
 				},
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -90,7 +90,7 @@ func TestGetGasOracle(t *testing.T) {
 				Message: "NOTOK",
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -111,7 +111,7 @@ func TestGetGasOracle(t *testing.T) {
 				Message: "Invalid API Key",
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -177,14 +177,18 @@ func TestGetGasOracle(t *testing.T) {
 	t.Run("handles context cancellation", func(t *testing.T) {
 		t.Parallel()
 
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-			time.Sleep(100 * time.Millisecond)
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(100 * time.Millisecond):
+			}
 			resp := gasOracleAPIResponse{
 				Status:  "1",
 				Message: "OK",
 				Result:  GasOracleResult{SafeGasPrice: "10", ProposeGasPrice: "15", FastGasPrice: "20"},
 			}
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -195,7 +199,7 @@ func TestGetGasOracle(t *testing.T) {
 		defer cancel()
 
 		_, err = client.GetGasOracle(ctx)
-		require.Error(t, err)
+		require.ErrorIs(t, err, context.DeadlineExceeded)
 	})
 
 	t.Run("uses custom chain ID", func(t *testing.T) {
@@ -210,7 +214,7 @@ func TestGetGasOracle(t *testing.T) {
 				Result:  GasOracleResult{SafeGasPrice: "30", ProposeGasPrice: "35", FastGasPrice: "40"},
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -336,7 +340,7 @@ func TestGasPriceAdapter_GetGasPrices(t *testing.T) {
 				},
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -366,7 +370,7 @@ func TestGasPriceAdapter_GetGasPrices(t *testing.T) {
 				},
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -412,7 +416,7 @@ func TestGasPriceAdapter_GetGasPrices(t *testing.T) {
 				},
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -439,7 +443,7 @@ func TestGasPriceAdapter_GetGasPrices(t *testing.T) {
 				},
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -466,7 +470,7 @@ func TestGasPriceAdapter_GetGasPrices(t *testing.T) {
 				},
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -493,7 +497,7 @@ func TestGasPriceAdapter_GetGasPrices(t *testing.T) {
 				},
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 

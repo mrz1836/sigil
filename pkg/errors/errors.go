@@ -30,6 +30,15 @@ type SigilError struct {
 	ExitCode   int               // Exit code for CLI
 }
 
+// New creates a new SigilError with the given code and message.
+func New(code, message string) *SigilError {
+	return &SigilError{
+		Code:     code,
+		Message:  message,
+		ExitCode: ExitGeneral,
+	}
+}
+
 func (e *SigilError) Error() string {
 	msg := e.Message
 
@@ -356,15 +365,6 @@ var (
 		ExitCode: ExitAuth,
 	}
 )
-
-// New creates a new SigilError with the given code and message.
-func New(code, message string) *SigilError {
-	return &SigilError{
-		Code:     code,
-		Message:  message,
-		ExitCode: ExitGeneral,
-	}
-}
 
 // cloneSigilError returns a shallow copy of err as a *SigilError so callers can
 // override a single field without mutating the original. When err is already a

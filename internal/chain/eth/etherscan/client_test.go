@@ -84,7 +84,7 @@ func TestGetNativeBalance(t *testing.T) {
 				Result:  "1000000000000000000", // 1 ETH in wei
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -109,7 +109,7 @@ func TestGetNativeBalance(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			resp := apiResponse{Status: "1", Message: "OK", Result: "0"}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -130,7 +130,7 @@ func TestGetNativeBalance(t *testing.T) {
 				Result:  "Error! Invalid address format",
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -165,7 +165,7 @@ func TestGetNativeBalance(t *testing.T) {
 				Result:  "Max rate limit reached",
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -209,10 +209,14 @@ func TestGetNativeBalance(t *testing.T) {
 
 	t.Run("handles context cancellation", func(t *testing.T) {
 		t.Parallel()
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-			time.Sleep(100 * time.Millisecond)
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(100 * time.Millisecond):
+			}
 			resp := apiResponse{Status: "1", Message: "OK", Result: "0"}
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -223,7 +227,7 @@ func TestGetNativeBalance(t *testing.T) {
 		defer cancel()
 
 		_, err = client.GetNativeBalance(ctx, "0x742d35Cc6634C0532925a3b844Bc454e4438f44e")
-		require.Error(t, err)
+		require.ErrorIs(t, err, context.DeadlineExceeded)
 	})
 
 	t.Run("handles invalid number in result", func(t *testing.T) {
@@ -231,7 +235,7 @@ func TestGetNativeBalance(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			resp := apiResponse{Status: "1", Message: "OK", Result: "not-a-number"}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -263,7 +267,7 @@ func TestGetTokenBalance(t *testing.T) {
 				Result:  "500000000", // 500 USDC (6 decimals)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -281,7 +285,7 @@ func TestGetTokenBalance(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			resp := apiResponse{Status: "0", Message: "NOTOK", Result: "Invalid contract address"}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -303,7 +307,7 @@ func TestGetUSDCBalance(t *testing.T) {
 
 			resp := apiResponse{Status: "1", Message: "OK", Result: "500000000"}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -329,7 +333,7 @@ func TestCustomChainIDInRequest(t *testing.T) {
 
 			resp := apiResponse{Status: "1", Message: "OK", Result: "0"}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -353,7 +357,7 @@ func TestV2APIDeprecationError(t *testing.T) {
 				Result:  "You are using a deprecated V1 endpoint, switch to Etherscan API V2.",
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 

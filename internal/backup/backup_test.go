@@ -335,9 +335,11 @@ func TestService_Verify_Errors(t *testing.T) {
 			EncryptedData: []byte("data"),
 			Checksum:      backup.CalculateChecksum([]byte("data")),
 		}
-		data, _ := json.Marshal(invalidBackup)
+		data, err := json.Marshal(invalidBackup)
+		require.NoError(t, err)
+
 		invalidPath := filepath.Join(tmpDir, "invalid.sigil")
-		err := os.WriteFile(invalidPath, data, 0o600)
+		err = os.WriteFile(invalidPath, data, 0o600)
 		require.NoError(t, err)
 
 		_, err = svc.Verify(invalidPath)

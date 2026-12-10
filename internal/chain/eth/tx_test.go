@@ -534,7 +534,7 @@ func newRPCServer(t *testing.T, sendErr, txHash string) *httptest.Server {
 		switch method {
 		case "eth_chainId":
 			resp := map[string]any{"jsonrpc": "2.0", "id": id, "result": "0x1"}
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		case "eth_sendRawTransaction":
 			if sendErr != "" {
 				resp := map[string]any{
@@ -542,10 +542,10 @@ func newRPCServer(t *testing.T, sendErr, txHash string) *httptest.Server {
 					"id":      id,
 					"error":   map[string]any{"code": -32046, "message": sendErr},
 				}
-				_ = json.NewEncoder(w).Encode(resp)
+				assert.NoError(t, json.NewEncoder(w).Encode(resp))
 			} else {
 				resp := map[string]any{"jsonrpc": "2.0", "id": id, "result": txHash}
-				_ = json.NewEncoder(w).Encode(resp)
+				assert.NoError(t, json.NewEncoder(w).Encode(resp))
 			}
 		default:
 			resp := map[string]any{
@@ -553,7 +553,7 @@ func newRPCServer(t *testing.T, sendErr, txHash string) *httptest.Server {
 				"id":      id,
 				"error":   map[string]any{"code": -32601, "message": "method not found"},
 			}
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}
 	}))
 }
@@ -590,27 +590,27 @@ func newFullRPCServer(t *testing.T, gasPrice, txHash string) *httptest.Server {
 		switch method {
 		case "eth_chainId":
 			resp := map[string]any{"jsonrpc": "2.0", "id": id, "result": "0x1"}
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		case "eth_gasPrice":
 			resp := map[string]any{"jsonrpc": "2.0", "id": id, "result": gasPrice}
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		case "eth_estimateGas":
 			// Return 21000 (0x5208) for gas limit
 			resp := map[string]any{"jsonrpc": "2.0", "id": id, "result": "0x5208"}
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		case "eth_getTransactionCount":
 			resp := map[string]any{"jsonrpc": "2.0", "id": id, "result": "0x0"}
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		case "eth_sendRawTransaction":
 			resp := map[string]any{"jsonrpc": "2.0", "id": id, "result": txHash}
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		default:
 			resp := map[string]any{
 				"jsonrpc": "2.0",
 				"id":      id,
 				"error":   map[string]any{"code": -32601, "message": "method not found"},
 			}
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}
 	}))
 }

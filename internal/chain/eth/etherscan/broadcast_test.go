@@ -37,7 +37,7 @@ func TestBroadcastRawTransaction(t *testing.T) {
 				Result:  expectedHash,
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -66,7 +66,7 @@ func TestBroadcastRawTransaction(t *testing.T) {
 				},
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -88,7 +88,7 @@ func TestBroadcastRawTransaction(t *testing.T) {
 				Result:  "",
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -154,10 +154,14 @@ func TestBroadcastRawTransaction(t *testing.T) {
 	t.Run("handles context cancellation", func(t *testing.T) {
 		t.Parallel()
 
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-			time.Sleep(100 * time.Millisecond)
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(100 * time.Millisecond):
+			}
 			resp := proxyResponse{JSONRPC: "2.0", ID: 1, Result: "0xabc"}
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 
@@ -168,7 +172,7 @@ func TestBroadcastRawTransaction(t *testing.T) {
 		defer cancel()
 
 		_, err = client.BroadcastRawTransaction(ctx, []byte{0x01})
-		require.Error(t, err)
+		require.ErrorIs(t, err, context.DeadlineExceeded)
 	})
 
 	t.Run("uses custom chain ID", func(t *testing.T) {
@@ -179,7 +183,7 @@ func TestBroadcastRawTransaction(t *testing.T) {
 
 			resp := proxyResponse{JSONRPC: "2.0", ID: 1, Result: "0xabc123"}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(resp)
+			assert.NoError(t, json.NewEncoder(w).Encode(resp))
 		}))
 		defer server.Close()
 

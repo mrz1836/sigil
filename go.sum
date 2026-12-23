@@ -10,8 +10,8 @@ github.com/agnivade/levenshtein v1.2.2 h1:fI8RgiztYX1Nn5pBHHqQ9EMCCklhrmXqPRIedF
 github.com/agnivade/levenshtein v1.2.2/go.mod h1:QVVI16kDrtSuwcpd0p1+xMC6Z/VfhtCyDIjcwga4/DU=
 github.com/arbovm/levenshtein v0.0.0-20160628152529-48b4e1c0c4d0 h1:jfIu9sQUG6Ig+0+Ap1h4unLjW6YQJpKZVmUzxsD4E/Q=
 github.com/arbovm/levenshtein v0.0.0-20160628152529-48b4e1c0c4d0/go.mod h1:t2tdKJDJF9BV14lnkjHmOQgcvEKgtqs5a1N3LNdJhGE=
-github.com/bsv-blockchain/go-sdk v1.7.12 h1:vHSCmVfRS9A37WQhB2rt1XNXxjdyxyEvezTWYrV67Xo=
-github.com/bsv-blockchain/go-sdk v1.7.12/go.mod h1:SWSL3PVX9LhH8/z4est2yq41PESE28jPS2pxA4osxaw=
+github.com/bsv-blockchain/go-sdk v1.7.14 h1:i6h4ckkwOH4Oeli/ss7P1iLJnME2cNUjq9lzsU+PeJo=
+github.com/bsv-blockchain/go-sdk v1.7.14/go.mod h1:9PMKJbcFWzVvA0yYXMubePuqEIwCozCjAPYTxqHCDoQ=
 github.com/cosmos/go-bip39 v1.0.0 h1:pcomnQdrdH22njcAatO0yWojsUnCO3y2tNoV1cb6hHY=
 github.com/cosmos/go-bip39 v1.0.0/go.mod h1:RNJv0H/pOIVgxw6KS7QeX2a0Uo0aKUlfhZ4xuwvCdJw=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
@@ -64,8 +64,8 @@ github.com/mrz1836/go-selfupdate v0.1.8 h1:E/xElk/BJVp0Y1KTJzaztSdVX/eaZdFv0dViZ
 github.com/mrz1836/go-selfupdate v0.1.8/go.mod h1:k3xpASWnOANv+f3o0w13u7ej68EJ7rniCH7kU1tikns=
 github.com/mrz1836/go-tumbler v0.2.2 h1:xgQaFIURobPEFt7C/LK5GCIZKdw41RnaNFodirMeFYg=
 github.com/mrz1836/go-tumbler v0.2.2/go.mod h1:2JtPsgEp26G6JfNkNQq8If/2Whup2YoGcUg3NXwDD+o=
-github.com/mrz1836/go-whatsonchain v1.4.0 h1:dUIQB8F8gwim8fUjdjdq6eSJ/ii0XAFVG32KEEyIUMc=
-github.com/mrz1836/go-whatsonchain v1.4.0/go.mod h1:SAMQltVzWjjBSSIM9KBoLRTFuv9fIrejyEUK95qPDZI=
+github.com/mrz1836/go-whatsonchain v1.4.1 h1:mKcmJRlVrTy5oUS4BbgSXSBQoyHmbRU8wnPjGSNZ9VM=
+github.com/mrz1836/go-whatsonchain v1.4.1/go.mod h1:SAMQltVzWjjBSSIM9KBoLRTFuv9fIrejyEUK95qPDZI=
 github.com/pkg/errors v0.9.1 h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=
 github.com/pkg/errors v0.9.1/go.mod h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINEl0=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
